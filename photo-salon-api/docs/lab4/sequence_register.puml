@@ -1,0 +1,19 @@
+@startuml
+autonumber
+participant "Клиент" as Client
+participant "OrderController" as API
+participant "CustomerService" as Service
+participant "PostgreSQL" as DB
+
+Client -> API: POST /api/customers/register
+note right: {email, password, phone, role}
+
+API -> Service: register(email, password, phone, role)
+Service -> DB: INSERT INTO customer (...)
+
+DB --> Service: Return customer_id
+Service --> API: Customer object
+API --> Client: 201 Created + JSON
+
+note over DB: role = 'USER' по умолчанию
+@enduml

@@ -1,0 +1,38 @@
+@startuml
+autonumber
+participant "Клиент" as Client
+participant "Админ" as Admin
+participant "API" as API
+participant "PostgreSQL" as DB
+
+== Создание заказа ==
+Client -> API: POST /api/orders
+API -> DB: INSERT orders (status='NEW')
+DB --> API: Order created
+note over Client,Admin: Статус: NEW
+
+== Изменение статуса (ADMIN) ==
+Admin -> API: PUT /api/orders/{id}/status
+note right of Admin: X-User-Role: ADMIN
+API -> DB: UPDATE orders (status='PRINTING')
+DB --> API: Status updated
+note over Client,Admin: Статус: PRINTING
+
+Admin -> API: PUT /api/orders/{id}/status
+API -> DB: UPDATE orders (status='READY')
+DB --> API: Status updated
+note over Client,Admin: Статус: READY
+API -> Client: Уведомление (email)
+
+== Получение заказа ==
+Client -> API: GET /api/orders/{id}
+API -> DB: SELECT order WHERE id = ?
+DB --> API: status = 'READY'
+API --> Client: 200 OK (Готов к выдаче!)
+
+== Завершение ==
+Admin -> API: PUT /api/orders/{id}/status
+API -> DB: UPDATE orders (status='DONE')
+DB --> API: Order completed
+note over Client,Admin: Статус: DONE ✓
+@enduml
